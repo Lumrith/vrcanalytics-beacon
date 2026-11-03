@@ -12,6 +12,6 @@
   "keywords": ["vrchat", "analytics", "udon", "udonsharp"],
   "license": "MIT",
   "homepage": "https://vrcanalytics.com",
-  "changelogUrl": "https://github.com/vrcanalytics/beacon/blob/main/CHANGELOG.md",
+  "changelogUrl": "https://github.com/Lumrith/vrcanalytics-beacon/releases",
   "documentationUrl": "https://vrcanalytics.com/docs"
 }
