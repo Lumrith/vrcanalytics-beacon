@@ -31,12 +31,16 @@ public class VRCAnalyticsZoneBeacon : UdonSharpBehaviour
 
     // Runtime state — local player's most recent inside/outside status per zone.
     private bool[] _inside;
+    private Collider[] _colliders; // looked up once in Start, not on every check
     private int    _tickCounter;
 
     void Start()
     {
         if (zones == null) return;
         _inside = new bool[zones.Length];
+        _colliders = new Collider[zones.Length];
+        for (int i = 0; i < zones.Length; i++)
+            if (zones[i] != null) _colliders[i] = zones[i].GetComponent<Collider>();
     }
 
     void Update()
@@ -46,7 +50,7 @@ public class VRCAnalyticsZoneBeacon : UdonSharpBehaviour
         if (_tickCounter < 5) return;
         _tickCounter = 0;
 
-        if (zones == null || _inside == null) return;
+        if (zones == null || _inside == null || _colliders == null) return;
 
         VRCPlayerApi lp = Networking.LocalPlayer;
         if (lp == null) return;
@@ -54,8 +58,7 @@ public class VRCAnalyticsZoneBeacon : UdonSharpBehaviour
 
         for (int i = 0; i < zones.Length; i++)
         {
-            if (zones[i] == null) continue;
-            Collider c = zones[i].GetComponent<Collider>();
+            Collider c = _colliders[i];
             if (c == null) continue;
 
             bool nowInside = c.bounds.Contains(pos);

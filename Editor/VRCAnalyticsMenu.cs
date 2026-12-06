@@ -13,8 +13,8 @@ public class VRCAnalyticsMenu : EditorWindow
     private bool   _focusDone;
     private bool   _showAdvanced;
 
-    const string DefaultApiBase   = "https://api.vrcanalytics.com";
-    const string ApiBasePrefKey   = "VRCAnalytics.ApiBase";
+    internal const string DefaultApiBase = "https://api.vrcanalytics.com";
+    internal const string ApiBasePrefKey = "VRCAnalytics.ApiBase";
     internal const string SetupKeyPrefKey = "VRCAnalytics.SetupKey"; // editor-only, never embedded in builds
     const string LeftoverPrefab   = "Assets/VRCAnalytics/VRCAnalyticsBeacon.prefab";
     const string LeftoverAsmDef   = "Assets/VRCAnalytics/com.vrcanalytics.beacon.asset";
@@ -33,7 +33,7 @@ public class VRCAnalyticsMenu : EditorWindow
     }
 
     [MenuItem("VRCAnalytics/Add Zone Heatmap", false, 2)]
-    static void AddZoneHeatmap()
+    internal static void AddZoneHeatmap()
     {
         var existing = FindZoneBeaconComponent();
         if (existing != null)
@@ -146,6 +146,28 @@ public class VRCAnalyticsMenu : EditorWindow
             "Stored locally in EditorPrefs only. Never embedded in your built world.\n" +
             "Used at build time to register your wrld_id with the API.",
             dim);
+    }
+
+    // ── Used by the VRCAnalytics window (VRCAnalyticsManager.cs) ─────
+    // Saves the key and server the same way this window's Save button does.
+    internal static void SaveKey(string key, string apiBase)
+    {
+        var k = (key ?? "").Trim();
+        var baseUrl = string.IsNullOrWhiteSpace(apiBase) ? DefaultApiBase : apiBase.Trim().TrimEnd('/');
+        EditorPrefs.SetString(SetupKeyPrefKey, k);
+        EditorPrefs.SetString(ApiBasePrefKey, baseUrl);
+        ApplyKey(k, baseUrl);
+    }
+
+    // Adds the beacon to the open scene (or selects the one that's there).
+    internal static void AddBeacon()
+    {
+        var existing = FindBeaconComponent();
+        if (existing != null) { Selection.activeGameObject = existing.gameObject; return; }
+        CleanupLeftovers();
+        if (!SpawnBeaconUdonBehaviour()) return;
+        if (!TryResetSceneUpgradeFlag())
+            UpgradeSceneBehavioursNow();
     }
 
     // ── Core logic ─────────────────────────────────────────────────
@@ -401,7 +423,8 @@ public class VRCAnalyticsMenu : EditorWindow
             "When you click Build & Publish in VRChat SDK:\n" +
             "  1. Your world ID gets registered with the API\n" +
             "  2. Beacon URLs are baked with only your world ID, no secrets\n\n" +
-            "Make sure \"Allow Untrusted URLs\" is ticked in your VRC Scene Descriptor, then publish your world.",
+            "Players need \"Allow Untrusted URLs\" turned on in their VRChat settings for their visits to be counted.\n\n" +
+            "To check everything before publishing: VRCAnalytics → Manager.",
             "Got it");
     }
 
@@ -432,14 +455,14 @@ public class VRCAnalyticsMenu : EditorWindow
         return null;
     }
 
-    static MonoScript LoadBeaconScript()
+    internal static MonoScript LoadBeaconScript()
     {
         var guids = AssetDatabase.FindAssets("VRCAnalyticsBeacon t:MonoScript");
         if (guids.Length == 0) return null;
         return AssetDatabase.LoadAssetAtPath<MonoScript>(AssetDatabase.GUIDToAssetPath(guids[0]));
     }
 
-    static MonoScript LoadZoneBeaconScript()
+    internal static MonoScript LoadZoneBeaconScript()
     {
         var guids = AssetDatabase.FindAssets("VRCAnalyticsZoneBeacon t:MonoScript");
         if (guids.Length == 0) return null;
@@ -471,7 +494,7 @@ public class VRCAnalyticsMenu : EditorWindow
         return null;
     }
 
-    static Component FindBeaconComponent()
+    internal static Component FindBeaconComponent()
     {
         var script = LoadBeaconScript();
         if (script == null) return null;

@@ -1,8 +1,8 @@
 {
   "name": "com.vrcanalytics.beacon",
   "displayName": "VRCAnalytics Beacon",
-  "version": "1.2.0",
-  "unity": "2019.4",
+  "version": "1.3.0",
+  "unity": "2022.3",
   "description": "Drop-in visitor analytics for VRChat worlds. Tracks joins, leaves, and session duration — no setup beyond pasting your world key.",
   "author": {
     "name": "VRCAnalytics",

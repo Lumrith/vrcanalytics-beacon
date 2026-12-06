@@ -10,10 +10,12 @@ using VRC.Udon.Common.Interfaces;
 // We pre-bake arrays covering every platform × (instance-size | fps-bucket) combo,
 // plus one URL per supported system language.
 //
-// Index layout:
-//   _joinUrls[platformIdx * 5 + nBucket]    — 15 URLs (3 plat × 5 size buckets)
-//   _leaveUrls[platformIdx]                 —  3 URLs
-//   _fpsUrls[platformIdx * 8 + fpsBucket]   — 24 URLs (3 plat × 8 fps buckets)
+// Index layout (platforms: 0 pcvr, 1 android/Quest, 2 desktop, 3 phone — 1.3.0 added phone):
+//   _joinUrls[platformIdx * 5 + nBucket]    — 20 URLs (4 plat × 5 size buckets)
+//   _leaveUrls[platformIdx]                 —  4 URLs
+//   _fpsUrls[platformIdx * 8 + fpsBucket]   — 32 URLs (4 plat × 8 fps buckets)
+// A scene last built with 1.2.0 still holds 3-platform arrays until its next build; every
+// lookup below is bounds-checked, so a phone player there simply sends nothing.
 // ──────────────────────────────────────────────────────────────────
 
 [AddComponentMenu("VRCAnalytics/Beacon")]
@@ -45,7 +47,8 @@ public class VRCAnalyticsBeacon : UdonSharpBehaviour
         // Sanity check: if the build hook didn't run, there's nothing to do.
         if (_joinUrls == null || _joinUrls.Length == 0)
         {
-            Debug.LogWarning("[VRCAnalytics] Beacon URLs not baked — Build & Publish via VRChat SDK to set them up.");
+            // Normal in Unity's Play mode: the addresses are only added while building for VRChat.
+            Debug.Log("[VRCAnalytics] Beacon is quiet: its addresses are added when you build for VRChat, so Play mode sends nothing.");
             return;
         }
 
@@ -103,13 +106,15 @@ public class VRCAnalyticsBeacon : UdonSharpBehaviour
     }
 
     // ── bucket helpers (kept as if/else — UdonSharp's switch support is finicky) ──
+    // 0 pcvr · 1 android (Quest headset) · 2 desktop · 3 phone (Android/iOS, flat screen).
+    // Android/iOS is checked before VR: a Quest headset is "in VR" too, and up to 1.2.0 that
+    // check came first, so Quest players were reported as PC VR and phones as Quest.
     private int GetPlatformIndex(VRCPlayerApi p)
     {
-        if (p.IsUserInVR()) return 0; // pcvr
-#if UNITY_ANDROID
-        return 1; // android (Quest)
+#if UNITY_ANDROID || UNITY_IOS
+        return p.IsUserInVR() ? 1 : 3;
 #else
-        return 2; // desktop
+        return p.IsUserInVR() ? 0 : 2;
 #endif
     }
 
