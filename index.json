@@ -21,6 +21,22 @@
           },
           "url": "https://github.com/Lumrith/vrcanalytics-beacon/releases/download/v1.2.0/com.vrcanalytics.beacon-1.2.0.zip",
           "zipSHA256": "84c49cff914f99b7be76c419edb4d1b3f90b14731388483633f35cee77232dae"
+        },
+        "1.3.0": {
+          "name": "com.vrcanalytics.beacon",
+          "displayName": "VRCAnalytics Beacon",
+          "version": "1.3.0",
+          "unity": "2022.3",
+          "description": "Drop-in visitor analytics for VRChat worlds. Tracks joins, leaves, and session duration.",
+          "author": {
+            "name": "VRCAnalytics",
+            "url": "https://vrcanalytics.com"
+          },
+          "vpmDependencies": {
+            "com.vrchat.worlds": ">=3.5.0"
+          },
+          "url": "https://github.com/Lumrith/vrcanalytics-beacon/releases/download/v1.3.0/com.vrcanalytics.beacon-1.3.0.zip",
+          "zipSHA256": "36b281f4c833f9bd220e949df81b49e5e146b3ad21cc086773a298f674ae143e"
         }
       }
     }
